@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+
+
+
+<html>
+
+
+
+  <head>
+
+
+
+    <meta charset="UTF-8">
+
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+    <title>Your wizard lost</title>
+
+
+
+
+
+
+
+    <link href="/style.css" rel="stylesheet" type="text/css" media="all">
+
+
+
+  
+
+
+
+    <style>
+      body {
+        background-color: #8b0000; /* Dark Red */
+        color: #ffffff;            /* White text */
+        font-family: sans-serif;
+        text-align: center;
+        padding-top: 100px;
+      }
+
+      .game-over-title {
+        font-size: 3rem;
+        margin-bottom: 20px;
+      }
+
+      /* Style for your random phrase */
+      #random-phrase {
+        font-size: 1.5rem;
+        font-style: italic;
+        opacity: 0.9;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+     <h1 class="game-over-title">Game Over</h1>
+     
+     <p id="random-phrase"></p>
+
+     <script>
+       // 1. Create a list of phrases
+       const phrases = [
+         "lmaoo",
+         "Try again!",
+         "Why you do this?",
+         "The wizard deserves better...",
+         "L bozo"
+       ];
+
+       // 2. Pick a random index based on the length of the list
+       const randomIndex = Math.floor(Math.random() * phrases.length);
+
+       // 3. Inject the chosen phrase into the HTML element
+       document.getElementById("random-phrase").innerText = phrases[randomIndex];
+     </script>
+
+
+ <button type="button" onclick="window.location.href='wizardstory_page2.html'" style="
+        padding: 20px 40px;
+        font-size: 45px;
+        font-family: 'Times New Roman', serif;
+        background-color: #F0F8FF;
+        color: #DC143C;
+        border-radius: 10px;
+        cursor: pointer;">
+     <img src="skull.jpg" alt="skull" width="250">
+      </button>
+  </body>
+
+
+
+</html>
