@@ -1,138 +1,17 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wizard Turn-Based Combat</title>
-    <link href="/style.css" rel="stylesheet" type="text/css" media="all">
-    
-    <style>
-      body {
-        margin: 0;
-        padding: 0;
-        font-family: sans-serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background-color: #222;
-        color: white;
-      }
+    <!-- 1. Load coins.js FIRST (outside and above your battle script) -->
+    <script src="coins.js"></script>
 
-      /* Buttons locked to the top */
-      .button-row {
-        width: 100%;
-        background-color: #111;
-        padding: 15px 0;
-        display: flex;
-        justify-content: center;
-        gap: 15px;  
-      }
-
-      .attack-btn {
-        padding: 20px 40px; 
-        font-size: 30px; 
-        font-family: 'Times New Roman', serif; 
-        background-color: #191970; 
-        color: Cyan; 
-        border-radius: 10px;
-        border: 2px solid Cyan;
-        cursor: pointer;
-        transition: transform 0.1s;
-      }
-
-      .attack-btn:hover:not(:disabled) {
-        background-color: #1a1a90;
-      }
-      
-      .attack-btn:active:not(:disabled) {
-        transform: scale(0.95); 
-      }
-
-      /* Disable button styling during enemy turn OR during cooldown */
-      .attack-btn:disabled {
-        background-color: #444;
-        color: #888;
-        border-color: #555;
-        cursor: not-allowed;
-      }
-
-      /* Battle Arena Layout */
-      .battle-arena {
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        width: 80%;
-        margin-top: 40px;
-      }
-
-      .combat-box {
-        text-align: center;
-        width: 45%;
-      }
-
-      .hp-text {
-        font-size: 28px;
-        font-weight: bold;
-        margin-top: 10px;
-      }
-
-      .enemy-hp { color: #ff4d4d; }
-      .player-hp { color: #4dff4d; }
-
-      #combat-log {
-        font-size: 24px; 
-        color: #fff; 
-        background-color: #333;
-        padding: 15px;
-        border-radius: 8px;
-        width: 70%;
-        text-align: center;
-        margin-top: 20px;
-        min-height: 60px;
-        border: 1px solid #555;
-      }
-    </style>
-  </head>
-  <body>
-
-    <div class="button-row">
-      <button type="button" class="attack-btn" id="btn1" onclick="playerTurn(0, 500, 'Thunderspell', 'btn1', 2)">Thunder spell</button>
-      <button type="button" class="attack-btn" id="btn2" onclick="playerTurn(0, 500, 'Fire sword', 'btn2', 1)">Fire sword</button>
-      <button type="button" class="attack-btn" id="btn3" onclick="playerTurn(0, 500, 'Oranges', 'btn3', 0)">Oranges (No CD)</button>
-    </div>
-
-    <div id="combat-log">Choose an attack to begin the duel!</div>
-
-    <div class="battle-arena">
-      
-      <div class="combat-box">
-        <h2 style="font-size: 32px; color: Cyan;">You (Wizard)</h2>
-        <div style="font-size: 80px;"> <img src="wizard.png" alt="Wizard" style="max-height: 100px;"></div>
-        <div class="hp-text player-hp">Your HP: <span id="player-hp">250</span></div>
-      </div>
-
-      <div class="combat-box">
-        <h2 style="font-size: 25px; color: #ff4d4d;">The Rich Guy</h2>
-        <img src="economycrasher.png" alt="Economy Crasher" style="max-height: 120px;"><br>
-        <div class="hp-text enemy-hp">Enemy HP: <span id="enemy-hp">500</span></div>
-      </div>
-
-    </div>
-
+    <!-- 2. Your battle script goes SECOND -->
     <script>
       let enemyHP = 500;
       let playerHP = 500; 
-      let playerGold = 0; 
-      
 
-      // 1. Keep track of how many turns are remaining on each button's cooldown
       let cooldowns = {
         btn1: 0,
         btn2: 0,
         btn3: 0
       };
 
-      // Track the original text names of the buttons to update cooldown labels dynamically
       const buttonNames = {
         btn1: "Thunder spell",
         btn2: "Fire sword",
@@ -143,16 +22,13 @@
         return Math.floor(Math.random() * (max - min + 1)) + min;
       }
 
-      // 2. Updated button management to handle both turn delays AND cooldowns
       function updateButtonStates(isEnemyTurn) {
         for (let btnId in cooldowns) {
           let btnElement = document.getElementById(btnId);
           
           if (isEnemyTurn) {
-            // lock everything down while enemy moves
             btnElement.disabled = true;
           } else {
-            // On player turn, lock button ONLY if it still has cooldown turns left
             if (cooldowns[btnId] > 0) {
               btnElement.disabled = true;
               btnElement.innerText = buttonNames[btnId] + " (CD: " + cooldowns[btnId] + ")";
@@ -166,7 +42,6 @@
 
       // YOUR TURN
       function playerTurn(min, max, attackName, btnId, cooldownTurns) {
-        // Immediately lock buttons while actions play out
         updateButtonStates(true); 
 
         let playerDamage = getRandomDamage(min, max);
@@ -176,18 +51,20 @@
         document.getElementById("enemy-hp").innerText = enemyHP;
         document.getElementById("combat-log").innerHTML = "Cast: <b>" + attackName + "</b>!<br>It deals " + playerDamage + " damage to the rich guy!";
 
-        // Apply cooldown to the used skill
-        cooldowns[btnId] = cooldownTurns + 1; // +1 accounts for the current round ending
+        cooldowns[btnId] = cooldownTurns + 1;
 
         if (enemyHP <= 0) {
-          document.getElementById("combat-log").innerHTML = "<b>The Rich Guy is defeated!</b> Moving on...";
-          setTimeout(function() {
-            function giveRandomGold(maxGold) {
-  let goldEarned = getRandomDamage(1, maxGold); // Picks a number from 1 to 50
-  playerGold += goldEarned; // Adds it to the player's total
-  return goldEarned; // Sends the number back so you can display it
-}
+          // 1. Roll random coins (1 to 50)
+          let reward = getRandomDamage(1, 50);
+          
+          // 2. Save them using the function from coins.js
+          addCoins(reward);
 
+          // 3. Show the reward in the combat log
+          document.getElementById("combat-log").innerHTML = 
+            "<b>The Rich Guy is defeated!</b><br>You looted " + reward + " coins!";
+
+          setTimeout(function() {
             window.location.href = "win_page.html";
           }, 2000);
           return; 
@@ -198,7 +75,6 @@
 
       // ENEMY TURN
       function enemyTurn() {
-        // 3. Updated enemy damage range to 50 - 10000
         let enemyDamage = getRandomDamage(50, 499); 
         playerHP = playerHP - enemyDamage;
         if (playerHP < 0) playerHP = 0;
@@ -214,7 +90,6 @@
           return;
         }
 
-        // 4. Tick down cooldown timers before returning to player turn
         for (let btnId in cooldowns) {
           if (cooldowns[btnId] > 0) {
             cooldowns[btnId]--;
@@ -223,7 +98,7 @@
 
         setTimeout(function() {
           document.getElementById("combat-log").innerText = "Your turn! Choose your next available attack.";
-          updateButtonStates(false); // Evaluate cooldowns and unlock available buttons
+          updateButtonStates(false);
         }, 1200);
       }
     </script>
