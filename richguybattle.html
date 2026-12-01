@@ -96,7 +96,7 @@
   <body>
 
     <div class="button-row">
-      <button type="button" class="attack-btn" id="btn1" onclick="playerTurn(0, 500, 'Thunderstrike', 'btn1', 2)">Thunderstrike</button>
+      <button type="button" class="attack-btn" id="btn1" onclick="playerTurn(0, 500, 'Thunderspell', 'btn1', 2)">Thunder spell</button>
       <button type="button" class="attack-btn" id="btn2" onclick="playerTurn(0, 500, 'Fire sword', 'btn2', 1)">Fire sword</button>
       <button type="button" class="attack-btn" id="btn3" onclick="playerTurn(0, 500, 'Oranges', 'btn3', 0)">Oranges (No CD)</button>
     </div>
@@ -122,6 +122,8 @@
     <script>
       let enemyHP = 500;
       let playerHP = 500; 
+      let playerGold = 0; 
+      
 
       // 1. Keep track of how many turns are remaining on each button's cooldown
       let cooldowns = {
@@ -132,7 +134,7 @@
 
       // Track the original text names of the buttons to update cooldown labels dynamically
       const buttonNames = {
-        btn1: "Thunderstrike",
+        btn1: "Thunder spell",
         btn2: "Fire sword",
         btn3: "Oranges"
       };
@@ -178,8 +180,14 @@
         cooldowns[btnId] = cooldownTurns + 1; // +1 accounts for the current round ending
 
         if (enemyHP <= 0) {
-          document.getElementById("combat-log").innerHTML = "🎉 <b>The Rich Guy is defeated!</b> Moving on...";
+          document.getElementById("combat-log").innerHTML = "<b>The Rich Guy is defeated!</b> Moving on...";
           setTimeout(function() {
+            function giveRandomGold(maxGold) {
+  let goldEarned = getRandomDamage(1, maxGold); // Picks a number from 1 to 50
+  playerGold += goldEarned; // Adds it to the player's total
+  return goldEarned; // Sends the number back so you can display it
+}
+
             window.location.href = "win_page.html";
           }, 2000);
           return; 
@@ -199,7 +207,7 @@
         document.getElementById("combat-log").innerHTML = "The Rich Guy throws cold cash!<br>You take " + enemyDamage + " damage!";
 
         if (playerHP <= 0) {
-          document.getElementById("combat-log").innerHTML = "💀 <b>You went bankrupt! Game Over...</b>";
+          document.getElementById("combat-log").innerHTML = "<b>You went bankrupt! Game Over...</b>";
           setTimeout(function() {
             window.location.href = "lose_page.html"; 
           }, 2000);
