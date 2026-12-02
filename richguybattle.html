@@ -153,8 +153,17 @@
         }
       }
 
-      function playerTurn(min, max, attackName, btnId, cooldownTurns) {
+            function playerTurn(min, max, attackName, btnId, cooldownTurns) {
         updateButtonStates(true); 
+        cooldowns[btnId] = cooldownTurns + 1;
+
+        // 0.5% chance to miss (0.005 = 0.5%)
+        if (Math.random() < 0.005) {
+          document.getElementById("combat-log").innerHTML = 
+            "You cast <b>" + attackName + "</b>... <b>but it MISSED!</b>";
+          setTimeout(enemyTurn, 1200);
+          return; // Stops the attack early so 0 damage is dealt
+        }
 
         let playerDamage = getRandomDamage(min, max);
         enemyHP = enemyHP - playerDamage;
@@ -162,8 +171,6 @@
 
         document.getElementById("enemy-hp").innerText = enemyHP;
         document.getElementById("combat-log").innerHTML = "Cast: <b>" + attackName + "</b>!<br>It deals " + playerDamage + " damage to the rich guy!";
-
-        cooldowns[btnId] = cooldownTurns + 1;
 
         if (enemyHP <= 0) {
           let reward = getRandomDamage(1, 50);
@@ -179,26 +186,40 @@
       }
 
       function enemyTurn() {
-        let enemyDamage = getRandomDamage(50, 499); 
-        playerHP = playerHP - enemyDamage;
-        if (playerHP < 0) playerHP = 0;
+        // 0.5% chance for the enemy to miss
+        if (Math.random() < 0.005) {
+          document.getElementById("combat-log").innerHTML = 
+            "The Rich Guy throws cold cash... <b>and completely MISSED!</b>";
+        } else {
+          let enemyDamage = getRandomDamage(50, 499); 
+          playerHP = playerHP - enemyDamage;
+          if (playerHP < 0) playerHP = 0;
 
-        document.getElementById("player-hp").innerText = playerHP;
-        document.getElementById("combat-log").innerHTML = "The Rich Guy throws cold cash!<br>You take " + enemyDamage + " damage!";
+          document.getElementById("player-hp").innerText = playerHP;
+          document.getElementById("combat-log").innerHTML = "The Rich Guy throws cold cash!<br>You take " + enemyDamage + " damage!";
 
-        if (playerHP <= 0) {
-          document.getElementById("combat-log").innerHTML = "<b>You went bankrupt! Game Over...</b>";
-          setTimeout(function() {
-            window.location.href = "lose_page.html"; 
-          }, 2000);
-          return;
+          if (playerHP <= 0) {
+            document.getElementById("combat-log").innerHTML = "<b>You went bankrupt! Game Over...</b>";
+            setTimeout(function() {
+              window.location.href = "lose_page.html"; 
+            }, 2000);
+            return;
+          }
         }
 
+        // Tick down cooldowns even if the enemy missed
         for (let btnId in cooldowns) {
           if (cooldowns[btnId] > 0) {
             cooldowns[btnId]--;
           }
         }
+
+        setTimeout(function() {
+          document.getElementById("combat-log").innerText = "Your turn! Choose your next available attack.";
+          updateButtonStates(false);
+        }, 1200);
+      }
+
 
         setTimeout(function() {
           document.getElementById("combat-log").innerText = "Your turn! Choose your next available attack.";
