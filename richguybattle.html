@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wizard Turn-Based Combat</title>
-    <link href="/style.css" rel="stylesheet" type="text/css" media="all">
-    
     <style>
       body {
         margin: 0;
@@ -18,7 +16,6 @@
         color: white;
       }
 
-      /* Buttons locked to the top */
       .button-row {
         width: 100%;
         background-color: #111;
@@ -48,7 +45,6 @@
         transform: scale(0.95); 
       }
 
-      /* Disable button styling during enemy turn OR during cooldown */
       .attack-btn:disabled {
         background-color: #444;
         color: #888;
@@ -56,7 +52,6 @@
         cursor: not-allowed;
       }
 
-      /* Battle Arena Layout */
       .battle-arena {
         display: flex;
         justify-content: space-around;
@@ -103,7 +98,7 @@
 
     <div id="combat-log">Choose an attack to begin the duel!</div>
 
-    <!-- Hidden Inventory Button (Revealed only when you win) -->
+    <!-- Hidden Inventory Button (Appears ONLY when you win) -->
     <a id="inventory-btn" href="inventory.html" style="display: none; margin-top: 20px;">
       <button type="button" class="attack-btn" style="background-color: #006400; border-color: #4dff4d; color: #4dff4d;">
         Open Inventory
@@ -111,10 +106,9 @@
     </a>
 
     <div class="battle-arena">
-      
       <div class="combat-box">
         <h2 style="font-size: 32px; color: Cyan;">You (Wizard)</h2>
-        <div style="font-size: 80px;"> <img src="wizard.png" alt="Wizard" style="max-height: 100px;"></div>
+        <div><img src="wizard.png" alt="Wizard" style="max-height: 100px;"></div>
         <div class="hp-text player-hp">Your HP: <span id="player-hp">500</span></div>
       </div>
 
@@ -123,23 +117,15 @@
         <img src="economycrasher.png" alt="Economy Crasher" style="max-height: 120px;"><br>
         <div class="hp-text enemy-hp">Enemy HP: <span id="enemy-hp">500</span></div>
       </div>
-
     </div>
 
-    <!-- 1. Load coins.js FIRST -->
     <script src="coins.js"></script>
 
-    <!-- 2. Your battle script goes SECOND -->
     <script>
       let enemyHP = 500;
       let playerHP = 500; 
 
-      let cooldowns = {
-        btn1: 0,
-        btn2: 0,
-        btn3: 0
-      };
-
+      let cooldowns = { btn1: 0, btn2: 0, btn3: 0 };
       const buttonNames = {
         btn1: "Thunder spell",
         btn2: "Fire sword",
@@ -153,7 +139,6 @@
       function updateButtonStates(isEnemyTurn) {
         for (let btnId in cooldowns) {
           let btnElement = document.getElementById(btnId);
-          
           if (isEnemyTurn) {
             btnElement.disabled = true;
           } else {
@@ -168,7 +153,6 @@
         }
       }
 
-      // YOUR TURN
       function playerTurn(min, max, attackName, btnId, cooldownTurns) {
         updateButtonStates(true); 
 
@@ -182,17 +166,11 @@
         cooldowns[btnId] = cooldownTurns + 1;
 
         if (enemyHP <= 0) {
-          // 1. Roll random coins (1 to 50)
           let reward = getRandomDamage(1, 50);
-          
-          // 2. Save them using coins.js
           addCoins(reward);
 
-          // 3. Show the reward in the combat log
           document.getElementById("combat-log").innerHTML = 
             "<b>The Rich Guy is defeated!</b><br>You looted " + reward + " coins!";
-
-          // 4. Reveal the hidden inventory button
           document.getElementById("inventory-btn").style.display = "inline-block";
           return; 
         }
@@ -200,7 +178,6 @@
         setTimeout(enemyTurn, 1200);
       }
 
-      // ENEMY TURN
       function enemyTurn() {
         let enemyDamage = getRandomDamage(50, 499); 
         playerHP = playerHP - enemyDamage;
@@ -229,6 +206,5 @@
         }, 1200);
       }
     </script>
-        
   </body>
 </html>
