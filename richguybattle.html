@@ -153,7 +153,7 @@
         }
       }
 
-            function playerTurn(min, max, attackName, btnId, cooldownTurns) {
+      function playerTurn(min, max, attackName, btnId, cooldownTurns) {
         updateButtonStates(true); 
         cooldowns[btnId] = cooldownTurns + 1;
 
@@ -174,12 +174,17 @@
 
         if (enemyHP <= 0) {
           let reward = getRandomDamage(1, 50);
-          addCoins(reward);
+          if (typeof addCoins === "function") {
+            addCoins(reward);
+          }
 
           document.getElementById("combat-log").innerHTML = 
             "<b>The Rich Guy is defeated!</b><br>You looted " + reward + " coins!";
           document.getElementById("inventory-btn").style.display = "inline-block";
-           window.location.href = "wizard_adventurebarpost.html"; 
+          
+          setTimeout(function() {
+            window.location.href = "wizard_adventurebarpost.html"; 
+          }, 2000);
           return; 
         }
 
@@ -214,13 +219,6 @@
             cooldowns[btnId]--;
           }
         }
-
-        setTimeout(function() {
-          document.getElementById("combat-log").innerText = "Your turn! Choose your next available attack.";
-          updateButtonStates(false);
-        }, 1200);
-      }
-
 
         setTimeout(function() {
           document.getElementById("combat-log").innerText = "Your turn! Choose your next available attack.";
