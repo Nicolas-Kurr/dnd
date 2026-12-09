@@ -6,32 +6,32 @@
     <title>The Universe of Peakotopia</title>
     <link href="/style.css" rel="stylesheet" type="text/css" media="all">
     <style>
-
-  .center-box {
-    text-align: center;    
-    border: 2px solid red; 
-    width: 100%;           
-  }
-</style>
+      .center-box {
+        text-align: center;    
+        border: 2px solid red; 
+        width: 100%;           
+      }
+    </style>
   </head>
   <body>
     <div class="center-box">
-    <h1>The magical land of Peakotopia</h1>
+      <h1>The magical land of Peakotopia</h1>
     </div>
     
     <p>A pre-scripted DnD (Not Really) styled adventure</p>
-<a href="classes.html">
-  <button type="button" style="
-    padding: 20px 40px; 
-    font-size: 60px; 
-    font-family: 'Times New Roman',serif; 
-    background-color: #F0F8FF; 
-    color: #DC143C; 
-    border-radius: 10px;
-    cursor: pointer;">
-    Choose your Class 
-  </button>
-</a>
+
+    <a href="classes.html">
+      <button type="button" style="
+        padding: 20px 40px; 
+        font-size: 60px; 
+        font-family: 'Times New Roman',serif; 
+        background-color: #F0F8FF; 
+        color: #DC143C; 
+        border-radius: 10px;
+        cursor: pointer;">
+        Choose your Class 
+      </button>
+    </a>
 
     <button type="button" onclick="rollTheDice()" style="
       padding: 20px 40px; 
@@ -44,61 +44,45 @@
       How to play
     </button>
 
+    <br><br>
+
+    <!-- HTML tags MUST be outside the <script> tag -->
+    <audio id="intro-music" src="miichannel.mp3" loop></audio>
+    <button type="button" onclick="toggleMusic()" id="music-btn">🔊 Play Music</button>
+    <button type="button" onclick="stopMusic()">⏹️ Stop Music</button>
+
+    <p>Disclaimer: This game is still in very very heavy developpement so don't expect much. Bugs will mostly occur when you play this.</p>
+
+    <!-- Only JavaScript code goes inside <script> -->
     <script>
       function rollTheDice() {
-       
         let roll = Math.random();
 
         if (roll < 0.95) {
-         
           window.location.href = "https://www.youtube.com/watch?v=xvFZjo5PgG0";
         } else {
-         
           window.location.href = "actual_guide_page.html"; 
         }
       }
-      
-      <!-- Hidden audio player -->
-<audio id="intro-music" src="miichannel.mp3" loop></audio>
 
-<!-- Play/Pause Toggle Button -->
-<button type="button" onclick="toggleMusic()" id="music-btn">🔊 Play Music</button>
+      const music = document.getElementById("intro-music");
+      const musicBtn = document.getElementById("music-btn");
 
-<!-- Dedicated Stop Button -->
-<button type="button" onclick="stopMusic()">⏹️ Stop Music</button>
+      function toggleMusic() {
+        if (music.paused) {
+          music.play();
+          musicBtn.innerText = "🔇 Pause Music";
+        } else {
+          music.pause();
+          musicBtn.innerText = "🔊 Play Music";
+        }
+      }
 
-  const music = document.getElementById("intro-music");
-  const musicBtn = document.getElementById("music-btn");
-
-  function toggleMusic() {
-    if (music.paused) {
-      music.play();
-      musicBtn.innerText = "🔇 Pause Music";
-    } else {
-      music.pause();
-      musicBtn.innerText = "🔊 Play Music";
-    }
-  }
-
-  function stopMusic() {
-    music.pause();
-    music.currentTime = 0; // Rewinds the track back to the start
-    musicBtn.innerText = "🔊 Play Music";
-  }
-
-
+      function stopMusic() {
+        music.pause();
+        music.currentTime = 0; // Rewinds the track back to the start
+        musicBtn.innerText = "🔊 Play Music";
+      }
     </script>
-
-  <p>Disclaimer: This game is still in very very heavy developpement so don't expect much. Bugs will mostly occur when you play this. </p>
-
-
-    
- 
-
-
-
-
   </body>
-
-
 </html>
