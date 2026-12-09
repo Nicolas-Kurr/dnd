@@ -1,0 +1,79 @@
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: 'Times New Roman', serif;
+  background-color: #1a1a2e;
+  color: #F0F8FF;
+  text-align: center;
+}
+
+.center-box {
+  text-align: center;
+  border: 2px solid #DC143C;
+  background-color: #16213e;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 0 auto 20px auto;
+  max-width: 900px;
+}
+
+h1 {
+  font-size: 48px;
+  color: #F0F8FF;
+  margin: 10px 0;
+}
+
+p {
+  font-size: 22px;
+  margin: 15px 0;
+}
+
+/* Main Intro Buttons (Choose your Class & How to play) */
+.main-btn {
+  padding: 20px 40px;
+  font-size: 45px;
+  font-family: 'Times New Roman', serif;
+  background-color: #F0F8FF;
+  color: #DC143C;
+  border: 3px solid #DC143C;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 10px;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.main-btn:hover {
+  background-color: #ffe4e8;
+}
+
+.main-btn:active {
+  transform: scale(0.95);
+}
+
+/* Music Buttons (Play & Stop) */
+.music-btn {
+  padding: 12px 24px;
+  font-size: 24px;
+  font-family: 'Times New Roman', serif;
+  background-color: #F0F8FF;
+  color: #DC143C;
+  border: 2px solid #DC143C;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 5px;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.music-btn:hover {
+  background-color: #ffe4e8;
+}
+
+.music-btn:active {
+  transform: scale(0.95);
+}
+
+.disclaimer {
+  font-size: 16px;
+  color: #aaaaaa;
+  margin-top: 40px;
+}
