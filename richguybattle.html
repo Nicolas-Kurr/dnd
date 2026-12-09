@@ -108,18 +108,18 @@
     <div class="battle-arena">
       <div class="combat-box">
         <h2 style="font-size: 32px; color: Cyan;">You (Wizard)</h2>
-        <div><img src="wizard.png" alt="Wizard" style="max-height: 100px;"></div>
+        <div>
+          <img src="wizard.png" alt="Wizard" style="max-height: 100px;" onerror="this.style.display='none'">
+        </div>
         <div class="hp-text player-hp">Your HP: <span id="player-hp">500</span></div>
       </div>
 
       <div class="combat-box">
         <h2 style="font-size: 25px; color: #ff4d4d;">The Rich Guy</h2>
-        <img src="economycrasher.png" alt="Economy Crasher" style="max-height: 120px;"><br>
+        <img src="economycrasher.png" alt="Economy Crasher" style="max-height: 120px;" onerror="this.style.display='none'"><br>
         <div class="hp-text enemy-hp">Enemy HP: <span id="enemy-hp">500</span></div>
       </div>
     </div>
-
-    <script src="coins.js"></script>
 
     <script>
       let enemyHP = 500;
@@ -131,6 +131,12 @@
         btn2: "Fire sword",
         btn3: "Oranges"
       };
+
+      // Built-in fallback for addCoins so it saves to localStorage without needing coins.js
+      function addCoins(amount) {
+        let currentCoins = parseInt(localStorage.getItem("coins") || "0", 10);
+        localStorage.setItem("coins", currentCoins + amount);
+      }
 
       function getRandomDamage(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -162,7 +168,7 @@
           document.getElementById("combat-log").innerHTML = 
             "You cast <b>" + attackName + "</b>... <b>but it MISSED!</b>";
           setTimeout(enemyTurn, 1200);
-          return; // Stops the attack early so 0 damage is dealt
+          return; 
         }
 
         let playerDamage = getRandomDamage(min, max);
@@ -174,9 +180,7 @@
 
         if (enemyHP <= 0) {
           let reward = getRandomDamage(1, 50);
-          if (typeof addCoins === "function") {
-            addCoins(reward);
-          }
+          addCoins(reward);
 
           document.getElementById("combat-log").innerHTML = 
             "<b>The Rich Guy is defeated!</b><br>You looted " + reward + " coins!";
