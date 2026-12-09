@@ -1,1 +1,331 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peakotopia Magic Shop</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Times New Roman', serif;
+        background-color: #1a1a2e;
+        color: #F0F8FF;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Top Coin Counter */
+      .top-bar {
+        width: 100%;
+        background-color: #111;
+        padding: 15px 30px;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #DC143C;
+      }
+
+      .coin-display {
+        font-size: 28px;
+        color: gold;
+        font-weight: bold;
+      }
+
+      /* --- FNF-STYLE DIALOGUE OVERLAY --- */
+      #dialogue-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        padding-bottom: 30px;
+        z-index: 100;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .portraits-row {
+        width: 85%;
+        max-width: 900px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: -10px;
+        pointer-events: none;
+      }
+
+      .portrait {
+        width: 180px;
+        height: 180px;
+        object-fit: contain;
+        transition: transform 0.15s ease, filter 0.15s ease;
+        filter: brightness(0.5); /* Dimmed when not talking */
+      }
+
+      /* Active speaker pops up and brightens */
+      .portrait.active {
+        filter: brightness(1);
+        transform: translateY(-15px) scale(1.08);
+      }
+
+      .dialogue-box {
+        width: 85%;
+        max-width: 900px;
+        min-height: 150px;
+        background-color: #F0F8FF;
+        color: #111;
+        border: 5px solid #DC143C;
+        border-radius: 15px;
+        padding: 20px 30px;
+        box-sizing: border-box;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        position: relative;
+      }
+
+      .speaker-name {
+        font-size: 26px;
+        font-weight: bold;
+        color: #DC143C;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+
+      .speaker-name.wizard-color {
+        color: #191970;
+      }
+
+      #dialogue-text {
+        font-size: 28px;
+        line-height: 1.4;
+        margin: 0;
+      }
+
+      .next-hint {
+        position: absolute;
+        bottom: 12px;
+        right: 20px;
+        font-size: 18px;
+        color: #666;
+        animation: blink 1s infinite;
+      }
+
+      @keyframes blink {
+        50% { opacity: 0.3; }
+      }
+
+      /* --- SHOP SHELF (Revealed after dialogue) --- */
+      #shop-container {
+        display: none; /* Hidden until dialogue ends */
+        width: 85%;
+        max-width: 900px;
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      .shop-grid {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+
+      .shop-item {
+        background-color: #16213e;
+        border: 2px solid Cyan;
+        border-radius: 12px;
+        padding: 20px;
+        width: 240px;
+        text-align: center;
+      }
+
+      .shop-item h3 {
+        color: Cyan;
+        font-size: 26px;
+        margin: 10px 0;
+      }
+
+      .buy-btn {
+        padding: 10px 20px;
+        font-size: 22px;
+        font-family: 'Times New Roman', serif;
+        background-color: #191970;
+        color: Cyan;
+        border: 2px solid Cyan;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .buy-btn:hover {
+        background-color: #1a1a90;
+      }
+
+      #shop-message {
+        font-size: 24px;
+        color: #4dff4d;
+        margin-top: 20px;
+        min-height: 30px;
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="top-bar">
+      <h2 style="margin: 0;">Peakotopia General & Magic Shop</h2>
+      <div class="coin-display">Coins: <span id="coin-count">0</span></div>
+    </div>
+
+    <!-- FNF-STYLE DIALOGUE OVERLAY -->
+    <div id="dialogue-overlay" onclick="advanceDialogue()">
+      <div class="portraits-row">
+        <!-- Left Portrait: Wizard -->
+        <img id="portrait-wizard" class="portrait" src="wizard.png" alt="Wizard" onerror="this.style.visibility='hidden'">
+        <!-- Right Portrait: Shopkeeper -->
+        <img id="portrait-shopkeeper" class="portrait" src="shopkeeper.png" alt="Shopkeeper" onerror="this.style.visibility='hidden'">
+      </div>
+
+      <div class="dialogue-box">
+        <div id="speaker-name" class="speaker-name">Shopkeeper</div>
+        <p id="dialogue-text"></p>
+        <div class="next-hint">Click or press Space ▼</div>
+      </div>
+    </div>
+
+    <!-- ACTUAL SHOP ITEMS (Shows after dialogue finishes) -->
+    <div id="shop-container">
+      <h1>Welcome to the Shop!</h1>
+      <p style="font-size: 22px;">Spend the coins you looted from your battles.</p>
+
+      <div class="shop-grid">
+        <div class="shop-item">
+          <h3>Super Orange</h3>
+          <p>Restores 200 HP in battle.</p>
+          <p style="color: gold; font-size: 22px;">Cost: 15 Coins</p>
+          <button type="button" class="buy-btn" onclick="buyItem('Super Orange', 15)">Buy</button>
+        </div>
+
+        <div class="shop-item">
+          <h3>Mana Scroll</h3>
+          <p>Upgrades Thunder Spell damage.</p>
+          <p style="color: gold; font-size: 22px;">Cost: 30 Coins</p>
+          <button type="button" class="buy-btn" onclick="buyItem('Mana Scroll', 30)">Buy</button>
+        </div>
+
+        <div class="shop-item">
+          <h3>Mystery Orb</h3>
+          <p>Does something completely random.</p>
+          <p style="color: gold; font-size: 22px;">Cost: 50 Coins</p>
+          <button type="button" class="buy-btn" onclick="buyItem('Mystery Orb', 50)">Buy</button>
+        </div>
+      </div>
+
+      <div id="shop-message"></div>
+
+      <br>
+      <a href="wizard_adventurebarpost.html">
+        <button type="button" class="buy-btn" style="border-color: #DC143C; color: #F0F8FF; background-color: #8b0000;">
+          Leave Shop
+        </button>
+      </a>
+    </div>
+
+    <!-- Optional voice blip sound (add a short beep.mp3 or remove if unused) -->
+    <audio id="voice-blip" src="blip.mp3"></audio>
+
+    <script>
+      // 1. Load player's coins from localStorage
+      let coins = parseInt(localStorage.getItem("coins") || "0", 10);
+      document.getElementById("coin-count").innerText = coins;
+
+      // 2. Edit your FNF-style dialogue script right here!
+      const dialogueScript = [
+        { speaker: "Shopkeeper", side: "right", text: "Halt! Who goes there? Oh... just a wizard." },
+        { speaker: "Wizard", side: "left", text: "I just defeated The Rich Guy and took his cash. What do you have for sale?" },
+        { speaker: "Shopkeeper", side: "right", text: "Heh, impressive! Look around, just don't break anything." },
+        { speaker: "Wizard", side: "left", text: "Show me the goods" }
+      ];
+
+      let currentLine = 0;
+      let charIndex = 0;
+      let isTyping = false;
+      let typingTimer = null;
+
+      const textElement = document.getElementById("dialogue-text");
+      const nameElement = document.getElementById("speaker-name");
+      const wizardImg = document.getElementById("portrait-wizard");
+      const shopkeeperImg = document.getElementById("portrait-shopkeeper");
+      const blipSound = document.getElementById("voice-blip");
+
+      function startLine(index) {
+        const line = dialogueScript[index];
+        nameElement.innerText = line.speaker;
+
+        // Highlight active speaker portrait & change name color
+        if (line.side === "left") {
+          wizardImg.classList.add("active");
+          shopkeeperImg.classList.remove("active");
+          nameElement.classList.add("wizard-color");
+        } else {
+          shopkeeperImg.classList.add("active");
+          wizardImg.classList.remove("active");
+          nameElement.classList.remove("wizard-color");
+        }
+
+        // Typewriter effect
+        textElement.innerText = "";
+        charIndex = 0;
+        isTyping = true;
+
+        typingTimer = setInterval(() => {
+          if (charIndex < line.text.length) {
+            textElement.innerText += line.text.charAt(charIndex);
+            charIndex++;
+
+            // Play subtle voice blip every 3rd letter (if blip.mp3 exists)
+            if (charIndex % 3 === 0 && blipSound.readyState >= 2) {
+              blipSound.currentTime = 0;
+              blipSound.play().catch(() => {});
+            }
+          } else {
+            finishTyping();
+          }
+        }, 30); // Speed of text (lower = faster)
+      }
+
+      function finishTyping() {
+        clearInterval(typingTimer);
+        textElement.innerText = dialogueScript[currentLine].text;
+        isTyping = false;
+      }
+
+      function advanceDialogue() {
+        // If text is still typing, skip to the end of the current sentence first
+        if (isTyping) {
+          finishTyping();
+          return;
+        }
+
+        currentLine++;
+        if (currentLine < dialogueScript.length) {
+          startLine(currentLine);
+        } else {
+          // End dialogue and reveal the shop!
+          document.getElementById("dialogue-overlay").style.display = "none";
+          document.getElementById("shop-container").style.display = "block";
+        }
+      }
+
+      // Allow Spacebar or Enter to advance dialogue just like in FNF
+      document.addEventListener("keydown", function(event) {
+        if (document.getElementById("dialogue-overlay").style.display !== "none") {
+          if (event.code === "Space" || event.code === "Enter") {
+            event.preventDefault();
 
