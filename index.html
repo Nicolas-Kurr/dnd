@@ -57,6 +57,36 @@
           window.location.href = "actual_guide_page.html"; 
         }
       }
+      
+      <!-- Hidden audio player -->
+<audio id="intro-music" src="intro_theme.mp3" loop></audio>
+
+<!-- Play/Pause Toggle Button -->
+<button type="button" onclick="toggleMusic()" id="music-btn">🔊 Play Music</button>
+
+<!-- Dedicated Stop Button -->
+<button type="button" onclick="stopMusic()">⏹️ Stop Music</button>
+
+  const music = document.getElementById("intro-music");
+  const musicBtn = document.getElementById("music-btn");
+
+  function toggleMusic() {
+    if (music.paused) {
+      music.play();
+      musicBtn.innerText = "🔇 Pause Music";
+    } else {
+      music.pause();
+      musicBtn.innerText = "🔊 Play Music";
+    }
+  }
+
+  function stopMusic() {
+    music.pause();
+    music.currentTime = 0; // Rewinds the track back to the start
+    musicBtn.innerText = "🔊 Play Music";
+  }
+
+
     </script>
 
   <p>Disclaimer: This game is still in very very heavy developpement so don't expect much. Bugs will mostly occur when you play this. </p>
