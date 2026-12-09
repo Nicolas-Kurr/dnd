@@ -1,1 +1,44 @@
+    <style>
+      body {
+        /* 1. Link to your saved image file */
+        background-image: url('dndthingybackground1.png');
+        
+        /* 2. Prevent the image from tiling/repeating */
+        background-repeat: no-repeat;
+        
+        /* 3. Center the image on the screen */
+        background-position: center;
+        
+        /* 4. Force the image to stretch and cover the entire background */
+        background-size: cover;
+        
+        /* 5. Keep the background fixed in place if you scroll */
+        background-attachment: fixed;
+        
+        /* Optional styling to make your page look clean */
+        margin: 0;
+        padding: 0;
+        font-family: sans-serif;
+      }
 
+      /* Fixed container to anchor everything to the bottom-left */
+      .bottom-left-button {
+        position: fixed;
+        bottom: 20px; /* Distance from the bottom of the screen */
+        left: 20px;   /* Distance from the left of the screen */
+        z-index: 1000; /* Ensures the button stays on top of other elements */
+      }
+      .top-right-btn {
+      position: fixed;
+      top: 15px;   /* Distance from the top edge */
+      right: 15px; /* Distance from the right edge */
+      
+      /* Optional: Making the button look nice */
+      padding: 8px 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    </style>
