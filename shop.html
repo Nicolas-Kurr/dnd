@@ -207,21 +207,21 @@
       <div class="shop-grid">
         <div class="shop-item">
           <h3>Super Orange</h3>
-          <p>Restores 200 HP in battle.</p>
+          <p>Restores 200 HP in battle. Assigns to Key [1] (One time use)</p>
           <p style="color: gold; font-size: 22px;">Cost: 15 Coins</p>
           <button type="button" class="buy-btn" onclick="buyItem('Super Orange', 15)">Buy</button>
         </div>
 
         <div class="shop-item">
           <h3>Mana Scroll</h3>
-          <p>Upgrades Thunder Spell damage.</p>
+          <p>Upgrades Thunder Spell damage. One time use</p>
           <p style="color: gold; font-size: 22px;">Cost: 30 Coins</p>
           <button type="button" class="buy-btn" onclick="buyItem('Mana Scroll', 30)">Buy</button>
         </div>
 
         <div class="shop-item">
           <h3>Mystery Orb</h3>
-          <p>Does something completely random.</p>
+          <p>Does something completely random. One time use</p>
           <p style="color: gold; font-size: 22px;">Cost: 50 Coins</p>
           <button type="button" class="buy-btn" onclick="buyItem('Mystery Orb', 50)">Buy</button>
         </div>
@@ -279,37 +279,35 @@
           nameElement.classList.remove("wizard-color");
         }
 
-        // Typewriter effect
+        // Typewriter text effect
         textElement.innerText = "";
         charIndex = 0;
         isTyping = true;
+        clearInterval(typingTimer);
 
         typingTimer = setInterval(() => {
           if (charIndex < line.text.length) {
             textElement.innerText += line.text.charAt(charIndex);
             charIndex++;
-
-            // Play subtle voice blip every 3rd letter (if blip.mp3 exists)
-            if (charIndex % 3 === 0 && blipSound.readyState >= 2) {
+            if (blipSound && line.text.charAt(charIndex - 1) !== " ") {
               blipSound.currentTime = 0;
               blipSound.play().catch(() => {});
             }
           } else {
-            finishTyping();
+            clearInterval(typingTimer);
+            isTyping = false;
           }
-        }, 30); // Speed of text (lower = faster)
-      }
-
-      function finishTyping() {
-        clearInterval(typingTimer);
-        textElement.innerText = dialogueScript[currentLine].text;
-        isTyping = false;
+        }, 30);
       }
 
       function advanceDialogue() {
-        // If text is still typing, skip to the end of the current sentence first
+        const line = dialogueScript[currentLine];
+
+        // If still typing, finish the line immediately
         if (isTyping) {
-          finishTyping();
+          clearInterval(typingTimer);
+          textElement.innerText = line.text;
+          isTyping = false;
           return;
         }
 
@@ -317,15 +315,21 @@
         if (currentLine < dialogueScript.length) {
           startLine(currentLine);
         } else {
-          // End dialogue and reveal the shop!
+          // End dialogue and reveal shop
           document.getElementById("dialogue-overlay").style.display = "none";
           document.getElementById("shop-container").style.display = "block";
         }
       }
 
-      // Allow Spacebar or Enter to advance dialogue just like in FNF
-      document.addEventListener("keydown", function(event) {
-        if (document.getElementById("dialogue-overlay").style.display !== "none") {
-          if (event.code === "Space" || event.code === "Enter") {
-            event.preventDefault();
+      // Allow Spacebar or Enter to advance dialogue
+      document.addEventListener("keydown", (e) => {
+        const overlay = document.getElementById("dialogue-overlay");
+        if (overlay.style.display !== "none" && (e.code === "Space" || e.code === "Enter")) {
+          e.preventDefault();
+          advanceDialogue();
+        }
+      });
+<script src="items.js"></script>
+</body>
 
+      // Start first line when page loads
