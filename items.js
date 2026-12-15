@@ -40,6 +40,13 @@ function hardMode(message) {
   alert(message);
 }
 
+function killPlayer(message) {
+  if (document.getElementById("player-hp")) document.getElementById("player-hp").innerText = 0;
+  alert(message);
+  localStorage.setItem("playerHP", 500); // Restores full 500 HP after death!
+  window.location.href = "lose_page.html";
+}
+
 // --- ORB EFFECTS ---
 const orbEffects = [
   () => addCoins(100, "Mystery Orb: Here's +100 Coins!"),
