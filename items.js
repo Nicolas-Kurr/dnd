@@ -1,4 +1,4 @@
-// --- HELPER SHORTCUTS ---
+//Mystery orb
 function addCoins(amount, message) {
   let c = parseInt(localStorage.getItem("coins") || "0", 10) + amount;
   localStorage.setItem("coins", c);
@@ -51,15 +51,17 @@ const orbEffects = [
   () => loseHP(499, "Mystery Orb: My bad gng"),
 ];
 
-// --- KEYBOARD LISTENER ---
+  if (e.key.toLowerCase() === "m" && localStorage.getItem("slotMItem") === "Mystery Orb") {
+    localStorage.removeItem("slotMItem");
+    orbEffects[Math.floor(Math.random() * orbEffects.length)]();
+  }
+});
+
+// Orange
 document.addEventListener("keydown", e => {
   if (e.key === "1" && localStorage.getItem("slot1Item") === "Super Orange") {
     localStorage.removeItem("slot1Item");
     addHP(200, "Used Super Orange! +200 HP. (Key [1] unassigned)");
   }
 
-  if (e.key.toLowerCase() === "m" && localStorage.getItem("slotMItem") === "Mystery Orb") {
-    localStorage.removeItem("slotMItem");
-    orbEffects[Math.floor(Math.random() * orbEffects.length)]();
-  }
-});
+
