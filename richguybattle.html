@@ -1,234 +1,178 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wizard Turn-Based Combat</title>
-    <style>
-      body {
-        margin: 0;
-        padding: 0;
-        font-family: sans-serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background-color: #222;
-        color: white;
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wizard Turn-Based Combat</title>
+<style>
+body{margin:0;padding:0;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;background-color:#222;color:white;overflow-x:hidden}
+.button-row{width:100%;background-color:#111;padding:15px 0;display:flex;justify-content:center;gap:15px}
+.attack-btn{padding:20px 40px;font-size:30px;font-family:'Times New Roman',serif;background-color:#191970;color:Cyan;border-radius:10px;border:2px solid Cyan;cursor:pointer;transition:transform .1s}
+.attack-btn:hover:not(:disabled){background-color:#1a1a90}
+.attack-btn:active:not(:disabled){transform:scale(.95)}
+.attack-btn:disabled{background-color:#444;color:#888;border-color:#555;cursor:not-allowed}
+.battle-arena{position:relative;display:flex;justify-content:space-around;align-items:center;width:80%;margin-top:40px}
+.combat-box{text-align:center;width:45%}
+.hp-text{font-size:28px;font-weight:bold;margin-top:10px}
+.enemy-hp{color:#ff4d4d}
+.player-hp{color:#4dff4d}
+#combat-log{font-size:24px;color:#fff;background-color:#333;padding:15px;border-radius:8px;width:70%;text-align:center;margin-top:20px;min-height:60px;border:1px solid #555}
+/* Flying Orange Projectile */
+#flying-orange{position:absolute;width:65px;height:65px;left:22%;top:45%;pointer-events:none;display:none;z-index:50;transition:left .55s ease-in,transform .55s linear}
+</style>
+</head>
+<body>
+
+<div class="button-row">
+  <button type="button" class="attack-btn" id="btn1" onclick="playerTurn(0,500,'Thunderspell','btn1',2)">Thunder spell</button>
+  <button type="button" class="attack-btn" id="btn2" onclick="playerTurn(0,500,'Fire sword','btn2',1)">Fire sword</button>
+  <button type="button" class="attack-btn" id="btn3" onclick="playerTurn(0,500,'Oranges','btn3',0)">Oranges (No CD)</button>
+</div>
+
+<div id="combat-log">Choose an attack to begin the duel!</div>
+
+<a id="inventory-btn" href="inventory.html" style="display:none;margin-top:20px">
+  <button type="button" class="attack-btn" style="background-color:#006400;border-color:#4dff4d;color:#4dff4d">Open Inventory</button>
+</a>
+
+<div class="battle-arena">
+  <!-- Orange projectile (link your orange.png in the same folder) -->
+  <img id="flying-orange" src="orange.jpeg" alt="Orange">
+
+  <div class="combat-box">
+    <h2 style="font-size:32px;color:Cyan">You (Wizard)</h2>
+    <div><img src="wizard.png" alt="Wizard" style="max-height:100px" onerror="this.style.display='none'"></div>
+    <div class="hp-text player-hp">Your HP: <span id="player-hp">500</span></div>
+  </div>
+
+  <div class="combat-box">
+    <h2 style="font-size:25px;color:#ff4d4d">The Rich Guy</h2>
+    <img src="economycrasher.png" alt="Economy Crasher" style="max-height:120px" onerror="this.style.display='none'"><br>
+    <div class="hp-text enemy-hp">Enemy HP: <span id="enemy-hp">500</span></div>
+  </div>
+</div>
+
+<script>
+let enemyHP=500;
+let playerHP=parseInt(localStorage.getItem("playerHP")||"500",10);
+document.getElementById("player-hp").innerText=playerHP;
+
+let cooldowns={btn1:0,btn2:0,btn3:0};
+const buttonNames={btn1:"Thunder spell",btn2:"Fire sword",btn3:"Oranges"};
+
+function addCoins(amount){
+  let currentCoins=parseInt(localStorage.getItem("coins")||"0",10);
+  localStorage.setItem("coins",currentCoins+amount);
+}
+
+function getRandomDamage(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function updateButtonStates(isEnemyTurn){
+  for(let btnId in cooldowns){
+    let btnElement=document.getElementById(btnId);
+    if(isEnemyTurn){
+      btnElement.disabled=true;
+    }else{
+      if(cooldowns[btnId]>0){
+        btnElement.disabled=true;
+        btnElement.innerText=buttonNames[btnId]+" (CD: "+cooldowns[btnId]+")";
+      }else{
+        btnElement.disabled=false;
+        btnElement.innerText=buttonNames[btnId];
       }
+    }
+  }
+}
 
-      .button-row {
-        width: 100%;
-        background-color: #111;
-        padding: 15px 0;
-        display: flex;
-        justify-content: center;
-        gap: 15px;  
-      }
+function throwOrangeAnimation(callback){
+  const orange=document.getElementById("flying-orange");
+  orange.style.transition="none";
+  orange.style.left="22%";
+  orange.style.transform="rotate(0deg)";
+  orange.style.display="block";
 
-      .attack-btn {
-        padding: 20px 40px; 
-        font-size: 30px; 
-        font-family: 'Times New Roman', serif; 
-        background-color: #191970; 
-        color: Cyan; 
-        border-radius: 10px;
-        border: 2px solid Cyan;
-        cursor: pointer;
-        transition: transform 0.1s;
-      }
+  // Force browser reflow so the animation triggers smoothly every time
+  void orange.offsetWidth;
 
-      .attack-btn:hover:not(:disabled) {
-        background-color: #1a1a90;
-      }
-      
-      .attack-btn:active:not(:disabled) {
-        transform: scale(0.95); 
-      }
+  orange.style.transition="left 0.55s ease-in, transform 0.55s linear";
+  orange.style.left="72%";
+  orange.style.transform="rotate(720deg)";
 
-      .attack-btn:disabled {
-        background-color: #444;
-        color: #888;
-        border-color: #555;
-        cursor: not-allowed;
-      }
+  setTimeout(()=>{
+    orange.style.display="none";
+    callback();
+  },550);
+}
 
-      .battle-arena {
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        width: 80%;
-        margin-top: 40px;
-      }
+function playerTurn(min,max,attackName,btnId,cooldownTurns){
+  updateButtonStates(true);
+  cooldowns[btnId]=cooldownTurns+1;
 
-      .combat-box {
-        text-align: center;
-        width: 45%;
-      }
+  const executeHit=()=>{
+    if(Math.random()<0.005){
+      document.getElementById("combat-log").innerHTML="You cast <b>"+attackName+"</b>... <b>but it MISSED!</b>";
+      setTimeout(enemyTurn,1200);
+      return;
+    }
 
-      .hp-text {
-        font-size: 28px;
-        font-weight: bold;
-        margin-top: 10px;
-      }
+    let playerDamage=getRandomDamage(min,max);
+    enemyHP=Math.max(0,enemyHP-playerDamage);
 
-      .enemy-hp { color: #ff4d4d; }
-      .player-hp { color: #4dff4d; }
+    document.getElementById("enemy-hp").innerText=enemyHP;
+    document.getElementById("combat-log").innerHTML="Cast: <b>"+attackName+"</b>!<br>It deals "+playerDamage+" damage to the rich guy!";
 
-      #combat-log {
-        font-size: 24px; 
-        color: #fff; 
-        background-color: #333;
-        padding: 15px;
-        border-radius: 8px;
-        width: 70%;
-        text-align: center;
-        margin-top: 20px;
-        min-height: 60px;
-        border: 1px solid #555;
-      }
-    </style>
-  </head>
-  <body>
+    if(enemyHP<=0){
+      let reward=getRandomDamage(1,50);
+      addCoins(reward);
+      document.getElementById("combat-log").innerHTML="<b>The Rich Guy is defeated!</b><br>You looted "+reward+" coins!";
+      document.getElementById("inventory-btn").style.display="inline-block";
+      setTimeout(()=>{window.location.href="wizard_adventurebarpost.html"},2000);
+      return;
+    }
 
-    <div class="button-row">
-      <button type="button" class="attack-btn" id="btn1" onclick="playerTurn(0, 500, 'Thunderspell', 'btn1', 2)">Thunder spell</button>
-      <button type="button" class="attack-btn" id="btn2" onclick="playerTurn(0, 500, 'Fire sword', 'btn2', 1)">Fire sword</button>
-      <button type="button" class="attack-btn" id="btn3" onclick="playerTurn(0, 500, 'Oranges', 'btn3', 0)">Oranges (No CD)</button>
-    </div>
+    setTimeout(enemyTurn,1200);
+  };
 
-    <div id="combat-log">Choose an attack to begin the duel!</div>
+  // Play orange projectile animation before dealing damage
+  if(attackName==="Oranges"){
+    throwOrangeAnimation(executeHit);
+  }else{
+    executeHit();
+  }
+}
 
-    <!-- Hidden Inventory Button (Appears ONLY when you win) -->
-    <a id="inventory-btn" href="inventory.html" style="display: none; margin-top: 20px;">
-      <button type="button" class="attack-btn" style="background-color: #006400; border-color: #4dff4d; color: #4dff4d;">
-        Open Inventory
-      </button>
-    </a>
+function enemyTurn(){
+  if(Math.random()<0.005){
+    document.getElementById("combat-log").innerHTML="The Rich Guy throws cold cash... <b>and completely MISSED!</b>";
+  }else{
+    let enemyDamage=getRandomDamage(50,499);
+    // Double enemy damage if Mystery Orb activated Hard Mode!
+    if(localStorage.getItem("hardMode")==="true") enemyDamage*=2;
 
-    <div class="battle-arena">
-      <div class="combat-box">
-        <h2 style="font-size: 32px; color: Cyan;">You (Wizard)</h2>
-        <div>
-          <img src="wizard.png" alt="Wizard" style="max-height: 100px;" onerror="this.style.display='none'">
-        </div>
-        <div class="hp-text player-hp">Your HP: <span id="player-hp">500</span></div>
-      </div>
+    playerHP=Math.max(0,playerHP-enemyDamage);
+    localStorage.setItem("playerHP",playerHP);
 
-      <div class="combat-box">
-        <h2 style="font-size: 25px; color: #ff4d4d;">The Rich Guy</h2>
-        <img src="economycrasher.png" alt="Economy Crasher" style="max-height: 120px;" onerror="this.style.display='none'"><br>
-        <div class="hp-text enemy-hp">Enemy HP: <span id="enemy-hp">500</span></div>
-      </div>
-    </div>
+    document.getElementById("player-hp").innerText=playerHP;
+    document.getElementById("combat-log").innerHTML="The Rich Guy throws cold cash!<br>You take "+enemyDamage+" damage!";
 
-    <script>
-      let enemyHP = 500;
-      let playerHP = 500; 
+    if(playerHP<=0){
+      document.getElementById("combat-log").innerHTML="<b>You went bankrupt! Game Over...</b>";
+      setTimeout(()=>{window.location.href="lose_page.html"},2000);
+      return;
+    }
+  }
 
-      let cooldowns = { btn1: 0, btn2: 0, btn3: 0 };
-      const buttonNames = {
-        btn1: "Thunder spell",
-        btn2: "Fire sword",
-        btn3: "Oranges"
-      };
+  for(let btnId in cooldowns){
+    if(cooldowns[btnId]>0) cooldowns[btnId]--;
+  }
 
-      // Built-in fallback for addCoins so it saves to localStorage without needing coins.js
-      function addCoins(amount) {
-        let currentCoins = parseInt(localStorage.getItem("coins") || "0", 10);
-        localStorage.setItem("coins", currentCoins + amount);
-      }
-
-      function getRandomDamage(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
-
-      function updateButtonStates(isEnemyTurn) {
-        for (let btnId in cooldowns) {
-          let btnElement = document.getElementById(btnId);
-          if (isEnemyTurn) {
-            btnElement.disabled = true;
-          } else {
-            if (cooldowns[btnId] > 0) {
-              btnElement.disabled = true;
-              btnElement.innerText = buttonNames[btnId] + " (CD: " + cooldowns[btnId] + ")";
-            } else {
-              btnElement.disabled = false;
-              btnElement.innerText = buttonNames[btnId];
-            }
-          }
-        }
-      }
-
-      function playerTurn(min, max, attackName, btnId, cooldownTurns) {
-        updateButtonStates(true); 
-        cooldowns[btnId] = cooldownTurns + 1;
-
-        // 0.5% chance to miss (0.005 = 0.5%)
-        if (Math.random() < 0.005) {
-          document.getElementById("combat-log").innerHTML = 
-            "You cast <b>" + attackName + "</b>... <b>but it MISSED!</b>";
-          setTimeout(enemyTurn, 1200);
-          return; 
-        }
-
-        let playerDamage = getRandomDamage(min, max);
-        enemyHP = enemyHP - playerDamage;
-        if (enemyHP < 0) enemyHP = 0;
-
-        document.getElementById("enemy-hp").innerText = enemyHP;
-        document.getElementById("combat-log").innerHTML = "Cast: <b>" + attackName + "</b>!<br>It deals " + playerDamage + " damage to the rich guy!";
-
-        if (enemyHP <= 0) {
-          let reward = getRandomDamage(1, 50);
-          addCoins(reward);
-
-          document.getElementById("combat-log").innerHTML = 
-            "<b>The Rich Guy is defeated!</b><br>You looted " + reward + " coins!";
-          document.getElementById("inventory-btn").style.display = "inline-block";
-          
-          setTimeout(function() {
-            window.location.href = "wizard_adventurebarpost.html"; 
-          }, 2000);
-          return; 
-        }
-
-        setTimeout(enemyTurn, 1200);
-      }
-
-      function enemyTurn() {
-        // 0.5% chance for the enemy to miss
-        if (Math.random() < 0.005) {
-          document.getElementById("combat-log").innerHTML = 
-            "The Rich Guy throws cold cash... <b>and completely MISSED!</b>";
-        } else {
-          let enemyDamage = getRandomDamage(50, 499); 
-          playerHP = playerHP - enemyDamage;
-          if (playerHP < 0) playerHP = 0;
-
-          document.getElementById("player-hp").innerText = playerHP;
-          document.getElementById("combat-log").innerHTML = "The Rich Guy throws cold cash!<br>You take " + enemyDamage + " damage!";
-
-          if (playerHP <= 0) {
-            document.getElementById("combat-log").innerHTML = "<b>You went bankrupt! Game Over...</b>";
-            setTimeout(function() {
-              window.location.href = "lose_page.html"; 
-            }, 2000);
-            return;
-          }
-        }
-
-        // Tick down cooldowns even if the enemy missed
-        for (let btnId in cooldowns) {
-          if (cooldowns[btnId] > 0) {
-            cooldowns[btnId]--;
-          }
-        }
-
-        setTimeout(function() {
-          document.getElementById("combat-log").innerText = "Your turn! Choose your next available attack.";
-          updateButtonStates(false);
-        }, 1200);
-      }
-    <script src="items.js"></script>
-  </body>
+  setTimeout(()=>{
+    document.getElementById("combat-log").innerText="Your turn! Choose your next available attack.";
+    updateButtonStates(false);
+  },1200);
+}
+</script>
+<script src="items.js"></script>
+</body>
 </html>
