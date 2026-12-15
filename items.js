@@ -1,8 +1,14 @@
-// --- HELPER SHORTCUTS (Ignore this part, it does all the boring work for you) ---
+// --- HELPER SHORTCUTS ---
 function addCoins(amount, message) {
   let c = parseInt(localStorage.getItem("coins") || "0", 10) + amount;
   localStorage.setItem("coins", c);
   if (document.getElementById("coin-count")) document.getElementById("coin-count").innerText = c;
+  alert(message);
+}
+
+function setCoins(amount, message) {
+  localStorage.setItem("coins", amount);
+  if (document.getElementById("coin-count")) document.getElementById("coin-count").innerText = amount;
   alert(message);
 }
 
@@ -13,30 +19,39 @@ function addHP(amount, message) {
   alert(message);
 }
 
+function loseHP(amount, message) {
+  addHP(-amount, message);
+}
+
 function killPlayer(message) {
- localStorage.setItem("coins", amount);
-  if (document.getElementById("coin-count")) document.getElementById("coin-count").innerText = amount;
+  localStorage.setItem("playerHP", 0);
+  if (document.getElementById("hp-count")) document.getElementById("hp-count").innerText = 0;
   alert(message);
+  window.location.href = "lose_page.html";
 }
 
 function ctrlZ(message) {
+  alert(message);
   window.location.href = "index.html";
 }
 
-function setCoins(message) {
-  window.location.href = "index.html";
+function hardMode(message) {
+  localStorage.setItem("hardMode", "true");
+  alert(message);
 }
 
+// --- ORB EFFECTS ---
 const orbEffects = [
   () => addCoins(100, "Mystery Orb: Here's +100 Coins!"),
   () => addHP(500, "Mystery Orb: Healed +500 HP!"),
   () => killPlayer("Mystery Orb: L"),
-  () => setCoins(10 000, "Mystery Orb: Jackpot i guess now you have 10 000 coins"),
+  () => setCoins(10000, "Mystery Orb: Jackpot i guess now you have 10 000 coins"),
   () => ctrlZ("Mystery Orb: nah start again"),
   () => hardMode("Mystery Orb: Um..."),
   () => loseHP(499, "Mystery Orb: My bad gng"),
 ];
 
+// --- KEYBOARD LISTENER ---
 document.addEventListener("keydown", e => {
   if (e.key === "1" && localStorage.getItem("slot1Item") === "Super Orange") {
     localStorage.removeItem("slot1Item");
