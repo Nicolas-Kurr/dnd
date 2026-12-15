@@ -156,10 +156,14 @@ function enemyTurn(){
     document.getElementById("player-hp").innerText=playerHP;
     document.getElementById("combat-log").innerHTML="The Rich Guy throws cold cash!<br>You take "+enemyDamage+" damage!";
 
-    if(playerHP<=0){
+        if(playerHP<=0){
       document.getElementById("combat-log").innerHTML="<b>You went bankrupt! Game Over...</b>";
+      localStorage.setItem("playerHP", 500); // Restores full 500 HP for your next try!
       setTimeout(()=>{window.location.href="lose_page.html"},2000);
       return;
+    }
+
+      
     }
   }
 
